@@ -1,126 +1,44 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sv">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NORRGÅRDEN 2.0</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norrgården 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-background:#191c30;
-color:#fff;
-font-family:Verdana,Arial,sans-serif;
-}
-header{
-background:#ffc947;
-color:#202337;
-padding:25px;
-border-bottom:8px solid #e87932;
-}
-h1{
-font-size:clamp(28px,6vw,55px);
-margin:0;
-font-style:italic;
-letter-spacing:-2px;
-}
-main{max-width:1000px;margin:auto;padding:16px}
-.panel{
-background:#303651;
-border:3px solid #687391;
-border-bottom-color:#101323;
-border-right-color:#101323;
-padding:22px;
-margin:15px 0;
-}
-button{
-display:block;
-width:100%;
-background:#ffcf56;
-color:#222638;
-border:3px solid #fff0a8;
-border-right-color:#9c6520;
-border-bottom-color:#9c6520;
-padding:15px;
-margin:10px 0;
-font: bold 16px Verdana;
-cursor:pointer;
-text-align:left;
-}
-button:hover:not(:disabled){background:#fff0ac}
-button:disabled{opacity:.55;cursor:default}
-input,textarea{
-width:100%;
-font:inherit;
-padding:14px;
-border:3px solid #8994b3;
-background:#f8f8ef;
-color:#222;
-}
-textarea{min-height:130px}
-.stats{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
-gap:10px;
-}
-.stat{
-background:#303651;
-border:2px solid #687391;
-padding:12px;
-}
-.stat strong{
-display:block;
-color:#ffd75d;
-font-size:22px;
-margin-top:5px;
-}
-.progress{
-height:18px;
-background:#101323;
-border:2px solid #687391;
-margin:16px 0;
-}
-.bar{height:100%;background:#75d5ad}
-.good{color:#a6f0a8}
-.bad{color:#ffaaa5}
-.muted{color:#c7cde0}
-.feedback{
-background:#20243b;
-padding:18px;
-border-left:6px solid #ffcf56;
-margin:15px 0;
-}
-.bosse{
-background:#22283d;
-padding:15px;
-border-left:5px solid #e87932;
-margin:15px 0;
-}
-svg{display:block;width:100%;max-height:230px}
-p,li{line-height:1.6}
-h2{color:#ffcf56}
-small{color:#c7cde0}
-.tag{
-display:inline-block;
-background:#565f80;
-padding:7px 10px;
-font-size:13px;
-}
+body{margin:0;background:#20263c;color:#fff;font:16px system-ui}
+header{background:#ffcb54;color:#24243b;padding:20px;border-bottom:7px solid #e37b40}
+h1{margin:0;font-size:clamp(28px,5vw,52px)}
+main{max-width:1050px;margin:auto;padding:16px}
+.panel{background:#343e59;border:2px solid #77839e;padding:16px;margin:12px 0;border-radius:8px}
+button,select,input,textarea{font:inherit;padding:10px;margin:4px;border-radius:5px;border:1px solid #252b3e}
+button{background:#ffcf61;color:#25243a;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+select,input,textarea{max-width:100%;background:#fff;color:#222}
+textarea{width:100%;min-height:80px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;background:#76966a;padding:15px;border:5px solid #536a4c}
+.map button{background:#f1d4a0;min-height:105px;border:4px outset #c49a66}
+.map button.active{background:#a9efda}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats b{background:#10182b;padding:10px;border-radius:5px}
+.good{color:#b4ffbd}
+.bad{color:#ffb6a8}
+p{line-height:1.5}
+label{display:block;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.log{max-height:160px;overflow:auto}
+svg{width:100%;height:65px}
+small{color:#d5d9e8}
 @media print{
-body{background:white;color:black}
-header,.panel,.stat{background:white;color:black;border:1px solid black}
-button,svg,.progress{display:none}
-h2,.stat strong,.muted,.good,.bad{color:black}
+body,.panel{background:white;color:black}
+button,.map{display:none}
 }
 </style>
-</head>
-<body>
 
 <header>
-<div>VVS & FASTIGHET / ÅK 3 / ENTREPRENADTEKNIK</div>
-<h1>NORRGÅRDEN 2.0</h1>
-<strong>ENTREPRENADEN FRÅN HELVETET</strong>
+<small style="color:#34344a">ÅK 3 / ENTREPRENADTEKNIK / GY11</small>
+<h1>NORRGÅRDEN 3.0</h1>
+Byggprojektet som Bosse nästan förstörde
 </header>
 
 <main id="app"></main>
@@ -129,7 +47,7 @@ h2,.stat strong,.muted,.good,.bad{color:black}
 
 const topics=[
 'Arbetsberedning',
-'BAS-P och BAS-U',
+'BAS-P/BAS-U',
 'Gränsdragning',
 'Utförandeentreprenad',
 'ÄTA',
@@ -142,605 +60,649 @@ const topics=[
 'Byggprocessen'
 ];
 
-const chapters=[
-'1. Projektstart',
-'2. Produktionsstart',
-'3. Hyresgästerna anfaller',
-'4. Kaos på byggarbetsplatsen',
-'5. Dokumentationspaniken',
-'6. Den stora slutbesiktningen'
-];
-
-/*
-Varje fråga innehåller:
-Kunskapsområde, situation, svarsalternativ,
-index för rätt svar och pedagogisk förklaring.
-*/
-
-const Q=[
-
-[11,
-'Kommunen behöver renovera Norrgården. Vilket skede kommer först?',
-['Produktion','Behov','Förvaltning','Överlämning'],
-1,
-'Byggprocessen börjar med ett behov. Därefter följer projektering, produktion, överlämning och förvaltning.'],
-
-[3,
-'Beställaren har låtit ta fram färdiga ritningar. Er firma ska utföra installationerna enligt dem. Vilken entreprenadform stämmer bäst?',
-['Totalentreprenad','Serviceavtal','Utförandeentreprenad','Underhållsavtal'],
-2,
-'Vid utförandeentreprenad ansvarar beställaren normalt för projekteringen. Entreprenören utför arbetet.'],
-
-[1,
-'Projektörerna planerar arbetet och behöver samordna arbetsmiljöriskerna. Vilken funktion ansvarar för samordningen i detta skede?',
-['BAS-P','BAS-U','Besiktningsmannen','Fastighetsskötaren'],
-0,
-'BAS-P samordnar arbetsmiljöfrågorna under planering och projektering.'],
-
-[2,
-'Elektrikern och VVS-montören tror båda att den andre ska ordna en genomföring. Vad behöver förtydligas?',
-['Tidrapporten','Gränsdragningen','Fakturan','Driftinstruktionen'],
-1,
-'Gränsdragningen tydliggör vem som ansvarar för olika arbetsdelar.'],
-
-[0,
-'Bosse vill börja montera direkt utan att gå igenom risker, material eller arbetsmetod. Vad saknas?',
-['Slutbesiktning','Relationsritning','Arbetsberedning','Faktura'],
-2,
-'Arbetsberedningen hjälper arbetslaget att planera ett säkert arbete med rätt kvalitet.'],
-
-[4,
-'Beställaren vill ha ytterligare två installationer som inte ingår i det ursprungliga arbetet. Hur hanterar du det?',
-['Utför gratis','Ignorera önskemålet','Dölj kostnaden','Hantera som ett möjligt ÄTA-arbete och klarlägg beställningen'],
-3,
-'ÄTA betyder ändrings-, tilläggs- och avgående arbeten. Omfattning och beställning behöver klarläggas.'],
-
-[1,
-'Flera yrkesgrupper arbetar samtidigt i samma trånga lokal. Vem samordnar arbetsmiljöfrågorna under utförandet?',
-['BAS-U','BAS-P','Hyresgästen','Grossisten'],
-0,
-'BAS-U samordnar arbetsmiljöfrågorna under utförandeskedet.'],
-
-[0,
-'Ett tungt rör ska flyttas genom en korridor. Vad bör arbetslaget göra innan arbetet börjar?',
-['Bära så fort som möjligt','Planera lyft, hjälpmedel, risker och arbetsmetod','Vänta på slutbesiktningen','Låta lärlingen lösa det ensam'],
-1,
-'Arbetsberedning innebär att planera hur arbetet ska genomföras säkert och med rätt kvalitet.'],
-
-[2,
-'En öppning i väggen är inte återställd. Byggfirman säger att det är VVS-firmans ansvar. Vad undersöker du?',
-['Vem som är äldst','Vem som har mest pengar','Avtal och gränsdragning','Vilken firma som har snyggast arbetskläder'],
-2,
-'Ansvarsfördelningen måste kontrolleras mot projektets handlingar och överenskommelser.'],
-
-[10,
-'Bosse har monterat färdigt och ska kontrollera sitt eget arbete. Vad kallas detta?',
-['Slutbesiktning','Projektering','Förvaltning','Egenkontroll'],
-3,
-'Egenkontroll utförs av den som ansvarar för arbetets utförande.'],
-
-[3,
-'En projekterad lösning fungerar inte på plats. Ni arbetar i en utförandeentreprenad. Vad är lämpligast?',
-['Bygga om allt utan besked','Kontakta ansvarig för att klarlägga projekteringsfrågan','Skylla på lärlingen','Ändra ritningen i hemlighet'],
-1,
-'Beställaren ansvarar normalt för projekteringen vid utförandeentreprenad. En avvikelse behöver därför hanteras med ansvariga.'],
-
-[11,
-'Ritningar och tekniska beskrivningar tas fram inför byggstart. Vilket skede är detta?',
-['Projektering','Produktion','Förvaltning','Överlämning'],
-0,
-'Projekteringen innebär att planera och ta fram handlingar inför utförandet.'],
-
-[6,
-'Ni ska arbeta i lägenhet 14. Ingen öppnar dörren och ni saknar godkänt tillträde. Vad gör du?',
-['Bryter upp dörren','Går in genom ett fönster','Kontaktar arbetsledare eller fastighetsägare och inväntar besked','Lämnar dörren olåst'],
-2,
-'Om tillträde saknas ska du kontakta ansvarig och invänta besked.'],
-
-[7,
-'En hyresgäst är arg för att vattnet är avstängt. Hur agerar du?',
-['Blir arg tillbaka','Lyssnar, förklarar sakligt och förmedlar frågan till ansvarig','Lovar ersättning utan befogenhet','Ignorerar personen'],
-1,
-'Ett professionellt bemötande innebär att lyssna, förklara sakligt och hänvisa vidare vid behov.'],
-
-[5,
-'En privat villaägare anlitar en VVS-firma för arbete i sitt badrum. Vilken lag är normalt relevant?',
-['Konsumenttjänstlagen','Skollagen','Semesterlagen','Väglagen'],
-0,
-'Konsumenttjänstlagen gäller normalt när en näringsidkare utför en tjänst åt en privat konsument.'],
-
-[4,
-'En hyresgäst ber Bosse installera en extra blandare utanför beställningen. Vad ska Bosse göra?',
-['Montera direkt och hoppas på betalning','Ta betalt kontant privat','Lova att det är gratis','Kontakta ansvarig för att klarlägga eventuell tilläggsbeställning'],
-3,
-'Ett arbete utanför den ursprungliga omfattningen kan vara ÄTA. Beställningen behöver hanteras korrekt.'],
-
-[7,
-'En kund klagar på förseningar som du själv inte kan påverka. Vad är bäst?',
-['Skylla på alla andra','Lyssna, ge saklig information och hänvisa till ansvarig','Lova att allt blir klart inom en timme','Gå därifrån mitt i samtalet'],
-1,
-'Var professionell även när problemet ligger utanför ditt eget ansvarsområde.'],
-
-[6,
-'Bosse hittar en huvudnyckel men vet inte om han har rätt att gå in i lägenheten. Vad gäller?',
-['Nyckeln innebär automatiskt tillträde','Alla montörer får gå in överallt','Kontrollera tillträdet med ansvarig innan arbetet börjar','Gå in om ingen ser'],
-2,
-'Att ha en nyckel är inte samma sak som att ha godkänt tillträde.'],
-
-[0,
-'Arbetslaget ska byta arbetsmetod eftersom förutsättningarna har förändrats. Vad behöver ses över?',
-['Arbetsberedningen','Företagets logotyp','Sluträkningen','Hyresgästernas namn'],
-0,
-'Arbetsberedningen behöver anpassas när arbetsmetod eller risker förändras.'],
-
-[1,
-'Bosse påstår att BAS-P och BAS-U betyder exakt samma sak. Vad svarar du?',
-['Bosse har rätt','BAS-P sköter fakturor','BAS-U ansvarar för ritningarnas färg','BAS-P samordnar planering och projektering, BAS-U utförandet'],
-3,
-'Funktionerna hör till olika skeden av byggprocessen.'],
-
-[4,
-'Beställaren tar bort en installation som tidigare ingick i kontraktet. Vilken del av ÄTA handlar det om?',
-['Tilläggsarbete','Avgående arbete','Egenkontroll','Förvaltning'],
-1,
-'Avgående arbete är arbete som tas bort från den avtalade omfattningen.'],
-
-[2,
-'VVS-firman och byggfirman har båda beställt samma arbetsmoment. Vad hade kunnat förebygga dubbelarbetet?',
-['Fler kaffepauser','Dyrare material','Tydlig gränsdragning','En större faktura'],
-2,
-'En tydlig ansvarsfördelning minskar risken för dubbelarbete och missade arbetsmoment.'],
-
-[5,
-'Ett byggföretag anlitar ett annat företag som underentreprenör. Gäller konsumenttjänstlagen normalt mellan dessa företag?',
-['Nej, det är inte ett avtal med en privat konsument','Ja, alltid','Ja, om arbetet gäller vatten','Ja, om fakturan är under 10 000 kr'],
-0,
-'Konsumenttjänstlagen gäller normalt tjänster från näringsidkare till privata konsumenter.'],
-
-[3,
-'Vilket påstående om utförandeentreprenad är korrekt?',
-['Montören ansvarar alltid för all projektering','Ingen behöver ritningar','Hyresgästen projekterar','Beställaren ansvarar normalt för projekteringen'],
-3,
-'Det centrala kännetecknet är beställarens normala projekteringsansvar.'],
-
-[8,
-'En ledning har fått en annan sträckning än på den ursprungliga ritningen. Vad ska den slutliga dokumentationen visa?',
-['Den billigaste lösningen','Hur installationen faktiskt är utförd','Hur Bosse ville bygga','Enbart den gamla ritningen'],
-1,
-'Relationshandlingar visar det verkliga utförandet.'],
-
-[9,
-'Fastighetsskötaren kontrollerar den dagliga driften av installationerna. Vilket begrepp passar bäst?',
-['Projektering','ÄTA','Drift','Slutbesiktning'],
-2,
-'Drift handlar om användning och löpande funktion hos installationerna.'],
-
-[10,
-'En montör säger att egenkontroll och besiktning är samma sak. Stämmer det?',
-['Nej, egenkontroll görs av utföraren medan besiktning är en avtalsanknuten bedömning','Ja, alltid','Ja, om båda görs samma dag','Nej, egenkontroll görs av hyresgästen'],
-0,
-'Egenkontroll och besiktning har olika roller i kvalitetsarbetet.'],
-
-[8,
-'Bosse vill lämna över gamla ritningar trots att flera installationer ändrats. Vad gör du?',
-['Godkänner direkt','Kastar alla ritningar','Lämnar bara fotografier utan sammanhang','Ser till att relationshandlingarna visar faktiskt utförande'],
-3,
-'Relationshandlingarna ska motsvara hur installationerna faktiskt byggdes.'],
-
-[9,
-'En komponent servas regelbundet för att behålla sin funktion. Vad kallas det?',
-['Projektering','Underhåll','Produktion','Gränsdragning'],
-1,
-'Underhåll syftar till att bevara installationens funktion.'],
-
-[11,
-'Byggnaden är färdig och dokumentationen lämnas till beställaren. Vilket skede handlar det om?',
-['Behov','Projektering','Överlämning','Produktionsstart'],
-2,
-'Vid överlämningen lämnas den färdiga byggnaden och relevant dokumentation vidare.'],
-
-[10,
-'Besiktningsmannen hittar ett fel trots att Bosse har fyllt i egenkontrollen. Vad visar detta?',
-['Egenkontroll ersätter inte besiktning','Besiktningen är onödig','Bosse behöver aldrig kontrollera sitt arbete','Felet upphör automatiskt'],
-0,
-'Egenkontroll och besiktning kompletterar varandra.'],
-
-[8,
-'En framtida montör behöver veta var en installerad ledning verkligen går. Vilken handling är mest användbar?',
-['Lunchmenyn','Anställningsavtalet','Den första idéskissen','Relationshandlingen'],
-3,
-'Relationshandlingar visar faktiskt utförande och är användbara vid framtida arbeten.'],
-
-[9,
-'Vilket alternativ beskriver skillnaden mellan drift och underhåll bäst?',
-['Båda betyder nybyggnation','Drift är användning, underhåll bevarar funktionen','Drift är projektering, underhåll är fakturering','Det finns ingen skillnad'],
-1,
-'Drift handlar om användningen. Underhåll handlar om att bevara funktionen.'],
-
-[5,
-'En privatperson beställer en reparation av ett företag i sin bostad. Varför är konsumenttjänstlagen relevant?',
-['Alla byggnader omfattas automatiskt','Montören är anställd','Det är en tjänst från näringsidkare till privat konsument','Arbetet utförs på en tisdag'],
-2,
-'Det är förhållandet mellan näringsidkaren och den privata konsumenten som är centralt.'],
-
-[7,
-'En missnöjd hyresgäst kräver att du personligen betalar ersättning. Vad gör du?',
-['Lyssnar sakligt och förmedlar kravet till ansvarig','Betalar ur egen ficka','Hotar att avbryta allt arbete','Lovar en gratis renovering'],
-0,
-'Bemöt personen professionellt utan att lova sådant du saknar befogenhet att besluta om.'],
-
-[11,
-'Vilken ordning på byggprocessens huvudskeden är korrekt?',
-['Produktion, behov, förvaltning, projektering','Förvaltning, produktion, behov','Överlämning, behov, produktion','Behov, projektering, produktion, överlämning, förvaltning'],
-3,
-'Byggprocessen går från behov till projektering, produktion, överlämning och förvaltning.']
-
-];
-
-const written=[
-
-['En ny lärling undrar varför ni inte börjar montera direkt. Förklara nyttan med arbetsberedning.',
-'Planera arbetet så att det kan utföras säkert och med rätt kvalitet.'],
-
-['Förklara skillnaden mellan BAS-P och BAS-U för en nyanställd.',
-'BAS-P samordnar arbetsmiljöfrågor vid planering och projektering. BAS-U samordnar under utförandet.'],
-
-['Två entreprenörer är oense om vem som ska utföra ett arbete. Förklara begreppet gränsdragning.',
-'Att klargöra vem som ansvarar för varje arbetsdel.'],
-
-['Beställaren tillhandahåller färdiga bygghandlingar. Förklara vem som normalt ansvarar för projekteringen vid utförandeentreprenad.',
-'Beställaren ansvarar normalt för projekteringen.'],
-
-['Bosse har glömt vad bokstäverna ÄTA står för. Hjälp honom.',
-'Ändrings-, tilläggs- och avgående arbeten.'],
-
-['Förklara när konsumenttjänstlagen normalt gäller.',
-'När en näringsidkare utför en tjänst åt en privat konsument.'],
-
-['Du kommer till en lägenhet men saknar tillträde. Beskriv hur du agerar.',
-'Kontakta arbetsledaren eller fastighetsägaren och invänta besked.'],
-
-['En hyresgäst är mycket missnöjd. Beskriv ett professionellt bemötande.',
-'Lyssna, förklara sakligt och förmedla frågan till ansvarig.'],
-
-['En installation har ändrats under byggtiden. Förklara vad relationshandlingarna ska visa.',
-'Hur installationen faktiskt är utförd.'],
-
-['Förklara skillnaden mellan drift och underhåll med egna ord.',
-'Drift är användning. Underhåll bevarar funktionen.'],
-
-['Bosse blandar ihop besiktning och egenkontroll. Förklara skillnaden.',
-'Besiktning är en avtalsanknuten bedömning. Egenkontroll utförs av utföraren.'],
-
-['Beskriv byggprocessens fem huvudskeden i rätt ordning.',
-'Behov, projektering, produktion, överlämning och förvaltning.']
-
-];
-
-const quotes=[
-'Jag har jobbat med det här sedan 1987. Arbetsberedning är väl ändå överkurs?',
-'Ritningen låg i bilen. Det kändes onödigt att hämta den.',
-'Det där löser sig nog på besiktningen.',
-'Jag trodde elektrikern skulle göra det!',
-'Kunden sa något om en extra blandare. Så jag monterade tre.',
-'Jag har inte gjort fel. Jag har gjort en alternativ lösning.',
-'Dokumentation? Jag har ju tagit en bild med mobilen.',
-'Vi tar en kaffe först. Sedan tar vi en kaffe till.',
-'Det stod säkert i mejlet jag inte läste.',
-'Det var faktiskt lärlingen som höll i pennan.',
-'Jag brukar inte läsa hela arbetsordern. Det förstör överraskningen.',
-'Vi kan väl kalla det en konstnärlig avvikelse?'
+const places=[
+'Byggkontor',
+'Planering',
+'Lägenheter',
+'Verkstad',
+'Dokumentarkiv',
+'Besiktning'
 ];
 
 const fresh=()=>({
 name:'',
-i:0,
 cash:100000,
-rep:100,
-correct:0,
-miss:Array(12).fill(0),
-phase:'quiz',
-feedback:null,
-wi:0,
-revealed:false,
-draft:'',
-answers:[],
-self:Array(12).fill(null)
+h:0,
+loc:0,
+done:{},
+miss:{},
+log:[],
+order:[],
+draft:{},
+built:false,
+inspected:false,
+answers:{}
 });
 
 let s=fresh();
-const KEY='norrgarden_ent_2_0';
+const key='norrgarden-sim-3';
 
 try{
-const old=JSON.parse(localStorage.getItem(KEY));
-if(old&&Array.isArray(old.miss)&&old.miss.length===12)s=old;
+let v=JSON.parse(localStorage.getItem(key));
+if(v&&v.done)s=v
 }catch(e){}
 
-const $=id=>document.getElementById(id);
-const kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
+const $=x=>document.getElementById(x);
 
-function esc(x){
-return String(x).replace(/[&<>"']/g,c=>({
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
 '<':'&lt;',
 '>':'&gt;',
 '"':'&quot;',
 "'":'&#39;'
 }[c]));
-}
+
+const money=x=>x.toLocaleString('sv-SE')+' kr';
 
 function save(){
-try{localStorage.setItem(KEY,JSON.stringify(s))}
-catch(e){}
+try{
+localStorage.setItem(key,JSON.stringify(s))
+}catch(e){}
 }
 
-function art(){
-return `<svg viewBox="0 0 600 200">
-<rect width="600" height="200" fill="#8bcde0"/>
-<circle cx="520" cy="35" r="23" fill="#ffe17b"/>
-<path d="M0 130L150 80L330 120L600 70V200H0Z" fill="#83a86b"/>
-<path d="M0 200L210 105L290 120L110 200Z" fill="#777d89"/>
-<path d="M100 65L250 35V155L100 180Z" fill="#c6a378"/>
-<path d="M250 35L345 80V180L250 155Z" fill="#967956"/>
-<path d="M85 65L230 10L360 80L250 48Z" fill="#b75843"/>
-<path d="M120 85L155 78V110L120 117ZM180 72L220 64V96L180 104ZM120 135L155 128V160L120 167Z" fill="#465e80"/>
-<path d="M400 175V20H540V30H410V175Z" fill="#f3bf3c"/>
-<path d="M400 25L410 50L460 25L480 50L520 25" stroke="#ad7e22" stroke-width="4" fill="none"/>
-<path d="M520 30V105" stroke="#383b44" stroke-width="3"/>
-<rect x="500" y="105" width="40" height="20" fill="#a66c43"/>
-<path d="M360 165L385 135L410 165V185H360Z" fill="#e87932"/>
-<rect x="20" y="170" width="100" height="18" fill="#e8b742"/>
-<path d="M20 170L40 188M60 170L80 188M100 170L120 188" stroke="#333" stroke-width="8"/>
-</svg>`;
+function note(x){
+s.log.unshift(x);
+s.log=s.log.slice(0,40)
+}
+
+function move(i){
+s.loc=i;
+render()
 }
 
 function start(){
-s.name=$('name').value.trim()||'Bosse & Panik AB';
-render();
-}
-
-function answer(k){
-if(s.feedback||s.i>=Q.length)return;
-
-const q=Q[s.i];
-const right=k===q[3];
-
-if(right){
-s.correct++;
-s.cash+=1000;
-s.rep=Math.min(100,s.rep+1);
-}else{
-s.miss[q[0]]++;
-s.cash-=2500;
-s.rep=Math.max(0,s.rep-3);
-}
-
-s.feedback={k,right};
-render();
-}
-
-function advance(){
-if(!s.feedback)return;
-s.i++;
-s.feedback=null;
-
-if(s.i>=Q.length)s.phase='written';
-
-render();
-}
-
-function rememberDraft(value){
-s.draft=value;
-save();
-}
-
-function reveal(){
-if(s.revealed)return;
-
-const value=$('own').value.trim();
-
-if(!value){
-$('warning').textContent='Skriv ett eget svar först.';
-return;
-}
-
-s.draft=value;
-s.answers[s.wi]=value;
-s.revealed=true;
-render();
-}
-
-function assess(ok){
-if(!s.revealed)return;
-
-s.self[s.wi]=ok;
-s.wi++;
-s.revealed=false;
-s.draft='';
-
-if(s.wi>=written.length)s.phase='result';
-
-render();
+s.name=$('name').value.trim()||'Bosse & Co';
+render()
 }
 
 function reset(){
-if(confirm('Vill du börja om? Alla tidigare resultat försvinner.')){
+if(confirm('Börja om?')){
 s=fresh();
-render();
+render()
 }
 }
 
-function stats(){
-return `<div class="stats">
-<div class="stat">Projektkassa<strong>${kr(s.cash)}</strong></div>
-<div class="stat">Rykte<strong>${s.rep}%</strong></div>
-<div class="stat">Rätt beslut<strong>${s.correct}/${Q.length}</strong></div>
-<div class="stat">Slutboss<strong>${s.wi}/12</strong></div>
-</div>
-<div class="progress">
-<div class="bar" style="width:${(s.i+s.wi)/48*100}%"></div>
-</div>`;
+// ARBETSSTATIONER
+
+const tasks=[
+
+{
+id:'contract',
+loc:0,
+t:3,
+title:'Kontraktsbordet',
+story:'Beställaren har levererat färdiga ritningar. Registrera ansvar i kontraktet.',
+fields:[
+['Entreprenadform',['Totalentreprenad','Utförandeentreprenad'],1],
+['Projekteringsansvar',['Beställaren','Montören'],0]
+],
+why:'Vid utförandeentreprenad ansvarar beställaren normalt för projekteringen.'
+},
+
+{
+id:'bas',
+loc:1,
+t:1,
+title:'Bemanna projektet',
+story:'Samordningsrollerna måste registreras innan produktionen.',
+fields:[
+['Planering och projektering',['BAS-U','BAS-P'],1],
+['Utförandeskedet',['BAS-U','BAS-P'],0]
+],
+why:'BAS-P samordnar arbetsmiljön vid planering och projektering; BAS-U under utförandet.'
+},
+
+{
+id:'boundary',
+loc:1,
+t:2,
+title:'Fördela arbetsordrar',
+story:'Enligt projektets fiktiva avtal monterar VVS rör, bygg återställer väggen och el ansluter pumpen. Fördela order så ingen gör dubbelarbete.',
+fields:[
+['Rörmontage',['Bygg','El','VVS'],2],
+['Återställning av vägg',['Bygg','El','VVS'],0],
+['Elanslutning',['Bygg','El','VVS'],1]
+],
+why:'Gränsdragning klargör vem som ansvarar för varje arbetsdel. Här styr det fiktiva avtalet.'
+},
+
+{
+id:'prep',
+loc:2,
+t:0,
+title:'Arbetsberedning för rörtransport',
+story:'Bosse vill bära ett tungt rör genom en trafikerad korridor. Bygg en arbetsberedning.',
+fields:[
+['Riskhantering',['Starta direkt','Identifiera risker och avgränsa arbetsområdet'],1],
+['Metod',['Planera lyfthjälpmedel och bemanning','Låt lärlingen bära ensam'],0],
+['Kvalitet',['Kontrollera mot handlingar','Kontrollera först efter överlämning'],0]
+],
+why:'Arbetsberedning planerar säkert arbete med rätt kvalitet.'
+},
+
+{
+id:'access',
+loc:2,
+t:6,
+title:'Lägenhet 14 – låst dörr',
+story:'Ingen öppnar. Bosse har hittat en huvudnyckel men tillträde är inte bekräftat.',
+fields:[
+['Skicka arbetsorder',['Gå in med nyckeln','Kontakta arbetsledare/fastighetsägare och invänta besked'],1]
+],
+why:'Saknas tillträde kontaktas ansvarig och besked inväntas.'
+},
+
+{
+id:'tenant',
+loc:2,
+t:7,
+title:'Hyresgästens ärende',
+story:'En hyresgäst är arg över avstängt vatten. Registrera hur ärendet hanteras.',
+fields:[
+['Samtal',['Lyssna och förklara sakligt','Skyll på byggfirman'],0],
+['Ersättningskrav',['Lova ersättning direkt','Förmedla till ansvarig'],1]
+],
+why:'Lyssna, förklara sakligt och förmedla frågan till ansvarig.'
+},
+
+{
+id:'ata',
+loc:0,
+t:4,
+title:'ÄTA-registret',
+story:'Tre ändringar har kommit från beställaren. Klassificera dem och hantera beställningen.',
+fields:[
+['Flytta en avtalad installation',['Tillägg','Ändring','Avgående'],1],
+['Montera en extra blandare',['Tillägg','Ändring','Avgående'],0],
+['Ta bort avtalad installation',['Tillägg','Ändring','Avgående'],2],
+['Innan ändrat arbete',['Klarlägg beställningen med ansvarig','Utför allt utan besked'],0]
+],
+why:'ÄTA är ändrings-, tilläggs- och avgående arbeten.'
+},
+
+{
+id:'law',
+loc:0,
+t:5,
+title:'Sortera kundavtal',
+story:'Kontoret har fått två separata uppdrag. Sortera dem efter om konsumenttjänstlagen normalt gäller.',
+fields:[
+['Privat villaägare anlitar VVS-firma',['Gäller normalt','Gäller normalt inte'],0],
+['Byggföretag anlitar VVS-firma',['Gäller normalt','Gäller normalt inte'],1]
+],
+why:'Konsumenttjänstlagen gäller normalt när näringsidkare utför tjänst åt privat konsument.'
+},
+
+{
+id:'relation',
+loc:4,
+t:8,
+title:'Uppdatera relationshandling',
+story:'Ritningen visar ledningen i korridor A. Den godkända ändringen och verkligt montage går i korridor B.',
+fields:[
+['Slutlig ritning',['Korridor A','Korridor B'],1],
+['Handlingstyp',['Ursprunglig idéskiss','Relationshandling'],1]
+],
+why:'Relationshandling visar faktiskt utförande.'
+},
+
+{
+id:'maintenance',
+loc:4,
+t:9,
+title:'Fastighetens skötselplan',
+story:'Sortera arbetsordrar till rätt del av förvaltningen.',
+fields:[
+['Daglig användning och driftövervakning',['Drift','Underhåll'],0],
+['Planerad service för bibehållen funktion',['Drift','Underhåll'],1],
+['Byta sliten komponent för bibehållen funktion',['Drift','Underhåll'],1]
+],
+why:'Drift är användning; underhåll bevarar funktionen.'
+},
+
+{
+id:'quality',
+loc:5,
+t:10,
+title:'Kvalitetsmappen',
+story:'Fördela kontrollerna och stäng avvikelsen innan överlämning.',
+fields:[
+['Montörens kontroll av eget arbete',['Besiktning','Egenkontroll'],1],
+['Avtalsanknuten bedömning',['Besiktning','Egenkontroll'],0],
+['Upptäckt fel',['Dölj felet','Åtgärda och dokumentera'],1]
+],
+why:'Egenkontroll görs av utföraren; besiktning är en avtalsanknuten bedömning.'
 }
+
+];
+
+// TIDPLAN
+
+const stages=[
+'Behov',
+'Projektering',
+'Produktion',
+'Överlämning',
+'Förvaltning'
+];
+
+const scrambled=[2,4,0,3,1];
+
+function addStage(i){
+if(!s.order.includes(i))s.order.push(i);
+render()
+}
+
+function clearStage(){
+s.order=[];
+render()
+}
+
+function plan(){
+
+if(s.order.length!==5)return;
+
+if(s.order.every((v,i)=>v===i)){
+s.done.plan=true;
+s.h+=2;
+note('Tidplan godkänd.')
+}else{
+fail(11,'Byggprocessen börjar med behov och slutar med förvaltning. Försök igen.');
+s.order=[]
+}
+
+render()
+}
+
+// EKONOMI OCH ARBETSORDRAR
+
+function fail(t,msg){
+s.miss[t]=(s.miss[t]||0)+1;
+s.cash-=1500;
+s.h+=2;
+note('Omarbete: −1 500 kr. '+msg)
+}
+
+function ready(t){
+if(t.id==='relation'||t.id==='maintenance'||t.id==='quality')return s.built;
+return true
+}
+
+function submit(id){
+
+let t=tasks.find(x=>x.id===id);
+
+if(!t||s.done[id]||!ready(t))return;
+
+let vals=t.fields.map((f,i)=>Number($('f'+id+i).value));
+
+if(vals.includes(-1)){
+note('Fyll i hela arbetsordern.');
+return render()
+}
+
+if(vals.every((v,i)=>v===t.fields[i][2])){
+s.done[id]=true;
+s.h+=2;
+s.cash-=500;
+note('Godkänd leverans: '+t.title+'. '+t.why)
+}else{
+fail(t.t,t.why)
+}
+
+render()
+}
+
+// PRODUKTION
+
+const pre=[
+'plan',
+'contract',
+'bas',
+'boundary',
+'prep',
+'access',
+'tenant',
+'ata',
+'law'
+];
+
+function build(){
+
+if(s.built||!pre.every(k=>s.done[k]))return;
+
+s.built=true;
+s.h+=16;
+s.cash-=18000;
+
+note('Montaget genomfört. Godkänd ändring: korridor B. Bosse har faktiskt följt arbetsordern.');
+
+render()
+}
+
+function inspect(){
+
+if(!s.built||!['relation','maintenance','quality'].every(k=>s.done[k])||s.inspected)return;
+
+s.inspected=true;
+s.h+=2;
+s.cash+=35000;
+
+note('Slutbesiktning klar i simulatorn. Projektet överlämnat.');
+
+render()
+}
+
+// REPETITION INFÖR PROVET
+
+const prompts=[
+'Förklara varför arbetsberedning behövs.',
+'Förklara skillnaden mellan BAS-P och BAS-U.',
+'Vad innebär gränsdragning?',
+'Vem projekterar normalt vid utförandeentreprenad?',
+'Vad står ÄTA för?',
+'När gäller konsumenttjänstlagen normalt?',
+'Vad gör du om tillträde saknas?',
+'Hur bemöter du en missnöjd hyresgäst?',
+'Vad visar en relationshandling?',
+'Vad skiljer drift från underhåll?',
+'Vad skiljer besiktning från egenkontroll?',
+'Ange byggprocessens huvudskeden i ordning.'
+];
+
+const models=[
+'Planera säkert arbete med rätt kvalitet.',
+'BAS-P: planering/projektering. BAS-U: utförande.',
+'Klargöra ansvar för varje arbetsdel.',
+'Beställaren.',
+'Ändrings-, tilläggs- och avgående arbeten.',
+'När näringsidkare utför tjänst åt privat konsument.',
+'Kontakta arbetsledare eller fastighetsägare och invänta besked.',
+'Lyssna, förklara sakligt och förmedla till ansvarig.',
+'Faktiskt utförande.',
+'Drift är användning; underhåll bevarar funktionen.',
+'Besiktning är avtalsanknuten bedömning; egenkontroll görs av utföraren.',
+'Behov, projektering, produktion, överlämning, förvaltning.'
+];
+
+function draft(i,v){
+s.draft[i]=v;
+save()
+}
+
+function reveal(i){
+if(!(s.draft[i]||'').trim())return;
+s.answers[i]=true;
+render()
+}
+
+// RETROGRAFIK
+
+function art(i){
+
+let c=[
+'#d2a271',
+'#8bb7c8',
+'#e5b477',
+'#a9a7b9',
+'#d3cba4',
+'#c89991'
+][i];
+
+return `<svg viewBox="0 0 120 65">
+<path fill="#789963" d="M0 50L60 25 120 50V65H0Z"/>
+<path fill="${c}" d="M25 25L65 12V48L25 60Z"/>
+<path fill="#80716a" d="M65 12L95 27V60L65 48Z"/>
+<path fill="#9c493b" d="M18 25L57 0 103 27 65 20Z"/>
+<path fill="#344f72" d="M35 32L47 28V40L35 44ZM54 26L62 23V35L54 38Z"/>
+</svg>`
+}
+
+// SPELETS GRÄNSSNITT
 
 function render(){
+
 save();
 
 if(!s.name){
-$('app').innerHTML=art()+`
+
+$('app').innerHTML=`
 <div class="panel">
-<h2>Välkommen till Norrgården!</h2>
-<p>Du har blivit arbetsledare på ett renoveringsprojekt.</p>
-<p>Budgeten är 100 000 kronor. Tidplanen är pressad.
-Hyresgästerna är arga. Och Bosse har redan tappat bort ritningarna.</p>
-<p>Ditt uppdrag är att fatta professionella beslut och rädda entreprenaden.</p>
-<p>Spelet innehåller 36 situationer och 12 avslutande skrivfrågor.</p>
-<input id="name" placeholder="Namn eller företagsnamn">
-<button onclick="start()">STARTA ENTREPRENADEN</button>
+<h2>Du är arbetsledare!</h2>
+<p>Renovera Norrgården. Samla godkända arbetsordrar, genomför montage och överlämna projektet.</p>
+<p>Fel kostar tid och pengar men går att rätta.</p>
+<input id="name" placeholder="Namn eller firma">
+<button onclick="start()">Starta projekt</button>
 </div>`;
-return;
+
+return
 }
 
-let html=`<h2>${esc(s.name)}</h2>`+stats();
+let h=`
+<h2>${esc(s.name)}</h2>
 
-if(s.phase==='quiz'){
-
-const q=Q[s.i];
-const chapter=Math.floor(s.i/6);
-
-html+=art()+`
-<div class="panel">
-<span class="tag">${chapters[chapter]}</span>
-<h2>Uppdrag ${s.i+1} av ${Q.length}</h2>
-
-<div class="bosse">
-<strong>Bosse säger:</strong>
-<p>”${quotes[s.i%quotes.length]}”</p>
+<div class="stats">
+<b>Kassa ${money(s.cash)}</b>
+<b>Arbetstid ${s.h} h</b>
+<b>Leveranser ${Object.keys(s.done).length}/12</b>
+<b>${s.inspected?'Överlämnat':s.built?'Montage klart':'Planering pågår'}</b>
 </div>
 
-<h3>${q[1]}</h3>
-`;
+<div class="map">
 
-q[2].forEach((a,k)=>{
-html+=`<button onclick="answer(${k})"
-${s.feedback?'disabled':''}>
-${String.fromCharCode(65+k)}. ${a}
-</button>`;
+${places.map((p,i)=>
+`<button class="${s.loc===i?'active':''}" onclick="move(${i})">
+${art(i)}
+${p}
+</button>`).join('')}
+
+</div>
+
+<h2>${places[s.loc]}</h2>`;
+
+// PLANERINGSKONTORET
+
+if(s.loc===1){
+
+h+=`<div class="panel">
+
+<h3>Tidplan</h3>
+
+${s.done.plan?
+
+'<p class="good">Godkänd: '+stages.join(' → ')+'</p>'
+
+:
+
+`<p>Klicka på skedena i rätt ordning för att bygga tidplanen.</p>
+
+<p>${s.order.map(i=>stages[i]).join(' → ')||'Tom tidplan'}</p>
+
+${scrambled.map(i=>
+`<button onclick="addStage(${i})" ${s.order.includes(i)?'disabled':''}>
+${stages[i]}
+</button>`).join('')}
+
+<button onclick="clearStage()">Rensa</button>
+
+<button onclick="plan()" ${s.order.length!==5?'disabled':''}>
+Godkänn tidplan
+</button>`}
+
+</div>`
+
+}
+
+// ARBETSORDRAR
+
+for(let t of tasks.filter(x=>x.loc===s.loc)){
+
+h+=`<div class="panel">
+
+<h3>${t.title}</h3>
+<p>${t.story}</p>
+
+${s.done[t.id]?
+
+'<p class="good">Godkänd leverans. '+t.why+'</p>'
+
+:
+
+!ready(t)?
+
+'<p>Öppnas efter montage.</p>'
+
+:
+
+t.fields.map((f,i)=>
+
+`<label>
+${f[0]}
+
+<select id="f${t.id}${i}">
+
+<option value="-1">Välj...</option>
+
+${f[1].map((v,j)=>
+`<option value="${j}">${v}</option>`).join('')}
+
+</select>
+</label>`).join('')
+
++
+
+`<button onclick="submit('${t.id}')">
+Registrera arbetsorder
+</button>`}
+
+</div>`
+
+}
+
+// VERKSTADEN
+
+if(s.loc===3){
+
+h+=`<div class="panel">
+
+<h3>Montagecentral</h3>
+
+<p>Bosse: ”Kan vi börja nu eller ska vi ha ännu ett möte?”</p>
+
+${s.built?
+
+'<p class="good">Montage klart.</p>'
+
+:
+
+`<p>Saknade leveranser:
+
+${pre.filter(k=>!s.done[k]).map(k=>
+k==='plan'?'Tidplan':tasks.find(t=>t.id===k).title
+).join(', ')||'Inga'}
+
+</p>
+
+<button onclick="build()" ${pre.every(k=>s.done[k])?'':'disabled'}>
+Genomför montage (18 000 kr, 16 h)
+</button>`}
+
+</div>`
+
+}
+
+// BESIKTNING
+
+if(s.loc===5){
+
+h+=`<div class="panel">
+
+<h3>Överlämning</h3>
+
+<button onclick="inspect()"
+${s.inspected||!s.built||!['relation','maintenance','quality'].every(k=>s.done[k])?'disabled':''}>
+
+Avsluta entreprenaden
+
+</button>
+
+<p>Montage, relationshandling, skötselplan och kvalitetsmapp måste vara klara.</p>
+
+</div>`
+
+}
+
+// SLUTRESULTAT
+
+if(s.inspected){
+
+h+=`<div class="panel">
+
+<h2>Projektet är överlämnat!</h2>
+
+<p>Repetera med egna ord inför provet. Modellsvar visas först efter eget svar. Detta är självbedömning.</p>`;
+
+prompts.forEach((p,i)=>{
+
+h+=`
+
+<h3>${i+1}. ${p}</h3>
+
+<textarea oninput="draft(${i},this.value)" ${s.answers[i]?'readonly':''}>${esc(s.draft[i])}</textarea>
+
+${s.answers[i]?
+
+`<p class="good">${models[i]}</p>`
+
+:
+
+`<button onclick="reveal(${i})">
+Jämför med modellsvar
+</button>`}
+
+<small>Omarbeten inom området: ${s.miss[i]||0}</small>`
+
 });
 
-if(s.feedback){
-html+=`<div class="feedback">
-<h3 class="${s.feedback.right?'good':'bad'}">
-${s.feedback.right
-?'Rätt beslut! +1 000 kr'
-:'Omarbete! −2 500 kr'}
-</h3>
-<p><strong>Rätt svar:</strong> ${q[2][q[3]]}</p>
-<p><strong>Kom ihåg:</strong> ${q[4]}</p>
-<p class="muted">Kunskapsområde: ${topics[q[0]]}</p>
-</div>
-<button onclick="advance()">NÄSTA UPPDRAG</button>`;
+h+=`
+<button onclick="window.print()">Skriv ut</button>
+</div>`
+
 }
 
-html+='</div>';
-}
+// BYGGDAGBOK
 
-else if(s.phase==='written'){
+h+=`<div class="panel log">
 
-const q=written[s.wi];
+<h3>Byggdagbok</h3>
 
-html+=`<div class="panel">
-<span class="tag">SLUTBOSSEN</span>
-<h2>Byggmötet – fråga ${s.wi+1} av 12</h2>
+${s.log.map(x=>'<p>'+esc(x)+'</p>').join('')}
 
-<p>Nu är det dags att visa att du kan förklara begreppen med egna ord.</p>
-
-<div class="bosse">
-<strong>Projektledaren:</strong>
-<p>Inga svarsalternativ den här gången!</p>
 </div>
 
-<h3>${q[0]}</h3>
+<small>
+Fiktiv utbildningssimulator.
+Kostnader och avtal är förenklade.
+Sparas lokalt.
+</small>
 
-<textarea id="own"
-oninput="rememberDraft(this.value)"
-${s.revealed?'readonly':''}
-placeholder="Skriv ditt svar här...">${esc(s.draft)}</textarea>
+<button onclick="reset()">Börja om</button>`;
 
-<p id="warning" class="bad"></p>`;
+$('app').innerHTML=h
 
-if(!s.revealed){
-html+=`<button onclick="reveal()">VISA MODELLSVAR</button>`;
-}else{
-html+=`<div class="feedback">
-<h3>Modellsvar</h3>
-<p>${q[1]}</p>
-<p>Jämför med ditt eget svar. Har du fått med det viktiga?</p>
-</div>
-
-<button onclick="assess(true)">JA – JAG FICK MED DET VIKTIGA</button>
-<button onclick="assess(false)">NEJ – DET HÄR BEHÖVER JAG REPETERA</button>`;
-}
-
-html+='</div>';
-}
-
-else if(s.phase==='result'){
-
-const percent=Math.round(s.correct/Q.length*100);
-const selfCount=s.self.filter(x=>x===true).length;
-
-html+=`<div class="panel">
-<h2>SLUTBESIKTNING</h2>
-
-<p>Entreprenaden är avslutad!</p>
-
-<h3>${percent>=85
-?'Projektledaren är imponerad!'
-:percent>=65
-?'Projektet är klart, men vissa saker behöver förbättras.'
-:'Bosse har fått konkurrens om titeln Kaosmontören.'}</h3>
-
-<p>Rätt beslut: ${s.correct} av 36 (${percent} %).</p>
-<p>Egna svar: ${selfCount} av 12 självbedömda som tillräckliga.</p>
-<p>Slutlig projektkassa: ${kr(s.cash)}.</p>
-<p>Rykte: ${s.rep} %.</p>
-
-<small>Resultatet är ett repetitionsstöd, inte ett kursbetyg.
-Skrivfrågorna är självbedömda, inte automatiskt rättade.</small>
-</div>
-
-<div class="panel">
-<h2>Din personliga repetitionslista</h2>`;
-
-topics.forEach((t,i)=>{
-const need=s.miss[i]>0||s.self[i]!==true;
-
-html+=`<div class="feedback">
-<strong class="${need?'bad':'good'}">
-${need?'REPETERA':'BRA JOBBAT'} – ${t}
-</strong>
-<p>Felaktiga beslut: ${s.miss[i]}</p>
-<p>${written[i][1]}</p>
-<p><strong>Ditt eget svar:</strong> ${esc(s.answers[i]||'')}</p>
-</div>`;
-});
-
-html+=`<button onclick="window.print()">SKRIV UT RESULTATET</button>
-<button onclick="reset()">SPELA IGEN</button>
-</div>`;
-}
-
-html+=`<div class="panel">
-<small>Utbildningsspel – förenklade, fiktiva situationer.
-Framstegen sparas lokalt i webbläsaren.</small>
-<button onclick="reset()">Börja om från början</button>
-</div>`;
-
-$('app').innerHTML=html;
 }
 
 render();
 
 </script>
-</body>
 </html>
